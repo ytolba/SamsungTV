@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "StrictMommy",
+    "slug": "strictmommy",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "scheme": "strictmommy",
+    "newArchEnabled": true,
+    "splash": {
+      "backgroundColor": "#2A1424",
+      "resizeMode": "contain"
+    },
+    "ios": {
+      "bundleIdentifier": "com.strictmommy.app",
+      "buildNumber": "1",
+      "supportsTablet": false,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.strictmommy.app"
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "plugins": ["expo-splash-screen"]
+  }
+}
