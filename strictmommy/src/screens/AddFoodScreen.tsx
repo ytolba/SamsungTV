@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
-import { FlatList, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { FlatList, Pressable, ScrollView, View } from "react-native";
+import { Text, TextInput } from "../components/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
@@ -9,7 +10,7 @@ import { usePregnancy } from "../contexts/PregnancyContext";
 import { FOODS, type FoodGroup } from "../data/foods";
 import { NUTRIENT_BY_ID, type NutrientId } from "../data/nutrients";
 import { fitsDiet } from "../logic/nutrition";
-import { radius } from "../theme/theme";
+import { radius, type } from "../theme/theme";
 
 const GROUPS: FoodGroup[] = ["Supplements", "Protein", "Seafood", "Dairy & alternatives", "Legumes & soy", "Grains", "Vegetables", "Fruit", "Nuts & seeds", "Drinks"];
 
@@ -47,7 +48,7 @@ export default function AddFoodScreen() {
           <Pressable accessibilityLabel="Done" onPress={() => nav.goBack()} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: p.surface, borderWidth: 1, borderColor: p.border, alignItems: "center", justifyContent: "center" }}>
             <Ionicons name="close" size={20} color={p.text} />
           </Pressable>
-          <Text style={{ color: p.text, fontSize: 24, fontWeight: "700", flex: 1 }} accessibilityRole="header">Log food</Text>
+          <Text style={{ color: p.text, fontSize: 28, fontFamily: type.display, flex: 1 }} accessibilityRole="header">Log food</Text>
           <Pressable onPress={() => nav.goBack()}><Text style={{ color: p.accentText, fontWeight: "700", fontSize: 16 }}>Done</Text></Pressable>
         </View>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: p.surface, borderWidth: 1, borderColor: p.border, borderRadius: radius.pill, paddingHorizontal: 14, marginTop: 14, minHeight: 46 }}>

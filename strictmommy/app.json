@@ -7,10 +7,6 @@
     "userInterfaceStyle": "automatic",
     "scheme": "strictmommy",
     "newArchEnabled": true,
-    "splash": {
-      "backgroundColor": "#2A1424",
-      "resizeMode": "contain"
-    },
     "ios": {
       "bundleIdentifier": "com.strictmommy.app",
       "buildNumber": "1",
@@ -20,11 +16,36 @@
       }
     },
     "android": {
-      "package": "com.strictmommy.app"
+      "package": "com.strictmommy.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#FBF5EF"
+      }
     },
     "web": {
-      "bundler": "metro"
+      "bundler": "metro",
+      "favicon": "./assets/favicon.png",
+      "name": "StrictMommy",
+      "themeColor": "#FBF5EF",
+      "backgroundColor": "#FBF5EF"
     },
-    "plugins": ["expo-splash-screen"]
+    "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 140,
+          "resizeMode": "contain",
+          "backgroundColor": "#FBF5EF",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#25171F"
+          }
+        }
+      ],
+      "expo-font"
+    ],
+    "icon": "./assets/icon.png",
+    "primaryColor": "#A3405A"
   }
 }

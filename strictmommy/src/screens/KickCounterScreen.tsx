@@ -1,10 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { Text } from "../components/Text";
 import { useNavigation } from "@react-navigation/native";
 import { Body, Button, Card, Row, ScreenShell } from "../components/ui";
 import { usePalette } from "../contexts/AppearanceContext";
 import { usePregnancy } from "../contexts/PregnancyContext";
 import { kickSessionFlag } from "../logic/markers";
+import { type } from "../theme/theme";
 
 const fmt = (ms: number) => {
   const s = Math.floor(ms / 1000);
@@ -63,7 +65,7 @@ export default function KickCounterScreen() {
           onPress={tap}
           style={({ pressed }) => ({ width: 220, height: 220, borderRadius: 110, backgroundColor: finished ? p.goodSurface : p.accent, alignItems: "center", justifyContent: "center", transform: [{ scale: pressed ? 0.97 : 1 }] })}
         >
-          <Text style={{ color: finished ? p.good : p.onAccent, fontSize: 64, fontWeight: "800" }}>{kicks}</Text>
+          <Text style={{ color: finished ? p.good : p.onAccent, fontSize: 72, fontFamily: type.display }}>{kicks}</Text>
           <Text style={{ color: finished ? p.good : p.onAccent, fontWeight: "700" }}>{finished ? "Done" : startedAt ? "Tap each movement" : "Tap to start"}</Text>
         </Pressable>
         <Text style={{ color: p.text, fontSize: 28, fontWeight: "700", marginTop: 18, fontVariant: ["tabular-nums"] }}>{fmt(elapsed)}</Text>

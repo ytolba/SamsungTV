@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Alert, Platform, Pressable, Text, View } from "react-native";
+import { Alert, Platform, Pressable, View } from "react-native";
+import { Text } from "../components/Text";
 import Svg, { Circle, Line, Path, Polygon, Text as SvgText } from "react-native-svg";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
@@ -10,7 +11,7 @@ import { SCREENINGS } from "../data/timeline";
 import { bloodPressureFlag, GLUCOSE_LABEL, glucoseFlag, kickSessionFlag, type Flag, type GlucoseTiming } from "../logic/markers";
 import { bmi, bmiCategory, BMI_LABEL, expectedGainAtWeek, gainGuideline, gainStatus, gestationalAge, kgToLb, lmpFromDueDate, daysBetween, parseDate } from "../logic/pregnancy";
 import { formatWeight, formatWeightRange, weightToKg } from "../logic/units";
-import type { Palette } from "../theme/theme";
+import { type, type Palette } from "../theme/theme";
 
 function flagColor(p: Palette, f: Flag) {
   return f.level === "urgent" ? p.danger : f.level === "watch" ? p.caution : p.good;
@@ -56,13 +57,13 @@ function GainChart({ points, category, twins, units, currentWeek }: { points: { 
       {ticks.map((t) => (
         <React.Fragment key={t}>
           <Line x1={padL} x2={W - padR} y1={y(t)} y2={y(t)} stroke={p.border} strokeWidth={1} />
-          <SvgText x={padL - 5} y={y(t) + 3} fontSize={9} fill={p.muted} textAnchor="end">{Math.round(t)}</SvgText>
+          <SvgText x={padL - 5} y={y(t) + 3} fontSize={9} fontFamily={type.regular} fill={p.muted} textAnchor="end">{Math.round(t)}</SvgText>
         </React.Fragment>
       ))}
       {[0, 13, 27, 40].map((w) => (
-        <SvgText key={w} x={x(w)} y={H - 6} fontSize={9} fill={p.muted} textAnchor="middle">{w === 0 ? "wk 0" : w}</SvgText>
+        <SvgText key={w} x={x(w)} y={H - 6} fontSize={9} fontFamily={type.regular} fill={p.muted} textAnchor="middle">{w === 0 ? "wk 0" : w}</SvgText>
       ))}
-      <Polygon points={[...upper, ...lower].join(" ")} fill={p.accent} opacity={0.35} />
+      <Polygon points={[...upper, ...lower].join(" ")} fill={p.sage} opacity={0.35} />
       <Line x1={x(currentWeek)} x2={x(currentWeek)} y1={padT} y2={H - padB} stroke={p.accentText} strokeDasharray="3,3" strokeWidth={1} />
       {line ? <Path d={line} stroke={p.text} strokeWidth={2} fill="none" /> : null}
       {sorted.map((pt) => <Circle key={`${pt.week}-${pt.gainKg}`} cx={x(pt.week)} cy={y(conv(pt.gainKg))} r={3.5} fill={p.text} />)}
@@ -113,7 +114,7 @@ export default function MarkersScreen() {
         <Row style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
           <View style={{ flex: 1 }}>
             <Label>Gained so far</Label>
-            <Text style={{ color: p.text, fontSize: 30, fontWeight: "800", marginTop: 4 }}>
+            <Text style={{ color: p.text, fontSize: 34, fontFamily: type.display, marginTop: 4 }}>
               {gainNow != null ? `${gainNow >= 0 ? "+" : ""}${formatWeight(gainNow, profile.units)}` : "—"}
             </Text>
             <Body soft style={{ fontSize: 13 }}>Healthy range now: {formatWeightRange(expectedNow, profile.units)}</Body>
@@ -184,7 +185,7 @@ export default function MarkersScreen() {
         </Row>
         {lastBp ? (
           <>
-            <Text style={{ color: p.text, fontWeight: "700", fontSize: 18 }}>Latest: {lastBp.sys}/{lastBp.dia}</Text>
+            <Text style={{ color: p.text, fontFamily: type.display, fontSize: 22 }}>Latest: {lastBp.sys}/{lastBp.dia}</Text>
             <FlagLine flag={bloodPressureFlag(lastBp.sys, lastBp.dia)} />
           </>
         ) : null}

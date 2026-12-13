@@ -1,10 +1,12 @@
 import React from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "../components/Text";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { Body, Card, Chip, Disclaimer, Label, Row, ScreenShell, SectionTitle, VerdictBadge, verdictColors } from "../components/ui";
 import { usePalette } from "../contexts/AppearanceContext";
 import { SAFETY, SAFETY_BY_ID } from "../data/safety";
+import { type } from "../theme/theme";
 
 export default function SafetyDetailScreen() {
   const p = usePalette();
@@ -17,9 +19,9 @@ export default function SafetyDetailScreen() {
 
   return (
     <ScreenShell eyebrow={item.category} title={item.name} onBack={() => nav.goBack()}>
-      <View style={{ backgroundColor: c.bg, borderRadius: 18, padding: 16, marginBottom: 12 }}>
+      <View style={{ backgroundColor: c.bg, borderRadius: 20, padding: 18, marginBottom: 12 }}>
         <VerdictBadge verdict={item.verdict} large />
-        <Text style={{ color: p.text, fontSize: 18, fontWeight: "700", marginTop: 12, lineHeight: 24 }}>{item.summary}</Text>
+        <Text style={{ color: p.text, fontSize: 21, fontFamily: type.display, marginTop: 12, lineHeight: 27 }}>{item.summary}</Text>
         {item.timing ? (
           <Row style={{ marginTop: 10 }}>
             <Ionicons name="time-outline" size={16} color={c.fg} />

@@ -1,5 +1,6 @@
 import React from "react";
-import { Alert, Linking, Platform, Text, View } from "react-native";
+import { Alert, Linking, Platform, View } from "react-native";
+import { Text } from "../components/Text";
 import { useNavigation } from "@react-navigation/native";
 import { Body, Button, Card, Disclaimer, Label, Row, ScreenShell, SectionTitle, Segmented } from "../components/ui";
 import { MommyMark } from "../components/Brand";
@@ -28,7 +29,7 @@ export default function ProfileScreen() {
   };
 
   return (
-    <ScreenShell eyebrow="Profile" title={profile.name || "You"} action={<MommyMark size={34} />}>
+    <ScreenShell eyebrow="Profile" title={profile.name || "You"} action={<MommyMark size={40} />}>
       <Card>
         {[
           ["Due date", prettyDate(profile.dueDate)],

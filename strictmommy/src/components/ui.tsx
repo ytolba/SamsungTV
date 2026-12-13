@@ -1,12 +1,10 @@
 import React, { useEffect, useRef } from "react";
-import {
-  Animated, Easing, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput,
-  View, type StyleProp, type TextInputProps, type ViewStyle,
-} from "react-native";
+import { Animated, Easing, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
+import { Text, TextInput } from "./Text";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useThemedStyles, usePalette } from "../contexts/AppearanceContext";
-import { radius, type, type Palette } from "../theme/theme";
+import { radius, softShadow, type, type Palette } from "../theme/theme";
 import { VERDICT_META, type Verdict } from "../data/safety";
 
 export function ScreenShell({ children, title, eyebrow, onBack, action, scroll = true }: {
@@ -58,8 +56,8 @@ const shellStyles = (p: Palette) => StyleSheet.create({
   content: { paddingHorizontal: 20, paddingBottom: 32, width: "100%", maxWidth: 640, alignSelf: "center" },
   header: { minHeight: 72, flexDirection: "row", alignItems: "center", gap: 12 },
   back: { width: 40, height: 40, borderRadius: 20, backgroundColor: p.surface, borderWidth: 1, borderColor: p.border, alignItems: "center", justifyContent: "center" },
-  eyebrow: { fontFamily: type.mono, fontSize: 10, letterSpacing: 1.5, color: p.textSoft, textTransform: "uppercase", marginBottom: 4 },
-  title: { fontWeight: "700", fontSize: 26, letterSpacing: -0.7, color: p.text },
+  eyebrow: { fontFamily: type.bold, fontSize: 12, letterSpacing: 1.2, color: p.accentText, textTransform: "uppercase", marginBottom: 2 },
+  title: { fontFamily: type.display, fontSize: 30, lineHeight: 36, letterSpacing: -0.4, color: p.text },
 });
 
 export function Card({ children, style, tone = "surface", onPress }: {
@@ -78,16 +76,16 @@ export function Card({ children, style, tone = "surface", onPress }: {
 }
 
 const cardStyles = (p: Palette) => StyleSheet.create({
-  card: { backgroundColor: p.surface, borderRadius: radius.large, borderWidth: 1, borderColor: p.border, padding: 16, marginBottom: 12 },
+  card: { backgroundColor: p.surface, borderRadius: radius.large, borderWidth: 1, borderColor: p.border, padding: 18, marginBottom: 12, ...softShadow },
   accent: { backgroundColor: p.accent, borderColor: p.accent },
-  muted: { backgroundColor: p.surfaceMuted, borderColor: p.surfaceMuted },
+  muted: { backgroundColor: p.sageSurface, borderColor: p.sageSurface, shadowOpacity: 0, elevation: 0 },
   danger: { backgroundColor: p.dangerSurface, borderColor: p.danger },
 });
 
 export function SectionTitle({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
   const s = useThemedStyles(textStyles);
   return (
-    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 14, marginBottom: 10 }}>
+    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 18, marginBottom: 10 }}>
       <Text style={s.section} accessibilityRole="header">{children}</Text>
       {action}
     </View>
@@ -105,10 +103,10 @@ export function Label({ children, onAccent, style }: { children: React.ReactNode
 }
 
 const textStyles = (p: Palette) => StyleSheet.create({
-  section: { fontFamily: type.mono, fontSize: 11, letterSpacing: 1.4, textTransform: "uppercase", color: p.textSoft, fontWeight: "600" },
-  body: { fontSize: 15, lineHeight: 21, color: p.text },
+  section: { fontFamily: type.display, fontSize: 20, letterSpacing: -0.2, color: p.text },
+  body: { fontSize: 15, lineHeight: 22, color: p.text },
   soft: { color: p.textSoft },
-  label: { fontFamily: type.mono, fontSize: 10, letterSpacing: 1.3, textTransform: "uppercase", color: p.textSoft, fontWeight: "600" },
+  label: { fontFamily: type.bold, fontSize: 11, letterSpacing: 1.1, textTransform: "uppercase", color: p.textSoft },
   onAccent: { color: p.onAccent },
 });
 
@@ -169,10 +167,10 @@ export function Button({ label, onPress, variant = "primary", icon, disabled, st
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 48, paddingHorizontal: 18, borderRadius: radius.pill, backgroundColor: bg, borderWidth: variant === "secondary" ? 1 : 0, borderColor: p.border, opacity: disabled ? 0.45 : pressed ? 0.8 : 1 }, style]}
+      style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 52, paddingHorizontal: 20, borderRadius: radius.pill, backgroundColor: bg, borderWidth: variant === "secondary" ? 1 : 0, borderColor: p.border, opacity: disabled ? 0.45 : pressed ? 0.8 : 1 }, style]}
     >
       {icon ? <Ionicons name={icon} size={18} color={fg} /> : null}
-      <Text style={{ color: fg, fontWeight: "700", fontSize: 15 }}>{label}</Text>
+      <Text style={{ color: fg, fontWeight: "800", fontSize: 16 }}>{label}</Text>
     </Pressable>
   );
 }

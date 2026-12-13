@@ -2,11 +2,11 @@
 
 StrictMommy is the pregnancy sister app to StrictlyFuel. It covers what's safe to eat, take, use and do while pregnant, which nutrients to eat for the baby's growth each week, and the markers to hit.
 
-It uses the same Expo / React Native stack and the same Strictly design system, re-skinned in plum and blush. This first version is **local-first**: there's no account and no backend, and all data stays on the device (AsyncStorage).
+It uses the same Expo / React Native stack and component system, with its own brand built for expecting mothers (see **Brand** below). This first version is **local-first**: there's no account and no backend, and all data stays on the device (AsyncStorage).
 
-| Today | Nutrients | Can I? | Markers |
-| --- | --- | --- | --- |
-| ![](docs/screenshots/03-today.png) | ![](docs/screenshots/05-nutrients.png) | ![](docs/screenshots/07-safety-detail.png) | ![](docs/screenshots/08-markers.png) |
+| Welcome | Today | Nutrients | Can I? | Dark mode |
+| --- | --- | --- | --- | --- |
+| ![](docs/screenshots/01-onboarding.png) | ![](docs/screenshots/03-today.png) | ![](docs/screenshots/05-nutrients.png) | ![](docs/screenshots/07-safety-detail.png) | ![](docs/screenshots/10-today-dark.png) |
 
 ## Features
 
@@ -15,6 +15,13 @@ It uses the same Expo / React Native stack and the same Strictly design system, 
 - **Nutrients:** daily targets for folate, iron, choline, DHA, iodine, calcium, vitamin D, protein, B12 and fibre, plus a 200 mg caffeine limit. Targets adjust for teens, twins and vegetarian or vegan iron needs. You log from about 60 foods and supplements, see a daily score, and get "close today's gaps" suggestions that respect your diet and caffeine budget. Each nutrient has a page on what it does for the baby, when it matters most, tips, and the best sources.
 - **Markers:** weight gain against the IOM 2009 range for your starting BMI (singleton or twins), with a chart; blood-pressure log with preeclampsia thresholds; glucose log against ACOG gestational-diabetes targets; a count-to-10 kick counter; and a checkup and screening checklist (NIPT, anatomy scan, glucose test, Tdap, RSV, GBS and more).
 - **Profile:** edit your details, set light, dark or system appearance, see sources, and delete all data.
+
+## Brand
+
+- **Voice:** "Strict about what matters. Gentle on you." The app gives clear verdicts on safety, in a calm, encouraging tone. A shortfall shows in soft rose, never red; red is kept for genuine limits and urgent signs.
+- **Logo:** the embrace, a rose crescent (mother) cradling a sage circle (baby). The wordmark is *Strict* upright plus *Mommy* in italic rose. Source: `src/components/Brand.tsx`. Icon, adaptive icon, splash and favicon are in `assets/`.
+- **Type:** Fraunces SemiBold, a soft, warm serif, for headings, numbers and the wordmark; Nunito, a rounded and friendly sans, for UI and body text. Both come from `@expo-google-fonts` and load before the splash screen hides. `src/components/Text.tsx` applies them app-wide.
+- **Colour:** warm cream paper, rose-peach accent (`#EFB3A6`), deep rose for accents on the page (`#A3405A`), sage secondary (`#9DB8A2`), and plum ink (`#3B2433`) instead of black. There's a matching aubergine dark mode. Every text pair meets WCAG AA (4.5:1) in both modes. Tokens are in `src/theme/theme.ts`.
 
 ## Where the guidance comes from
 

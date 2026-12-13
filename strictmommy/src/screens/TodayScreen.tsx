@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { Text } from "../components/Text";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { Body, Button, Card, Disclaimer, Label, ProgressBar, Row, ScreenShell, SectionTitle } from "../components/ui";
@@ -10,7 +11,7 @@ import { developmentForWeek, FETAL_WEIGHT_G, SCREENINGS, WARNING_SIGNS } from ".
 import { dailyScore, dailyStatus, formatAmount } from "../logic/nutrition";
 import { extraCalories, formatWeek } from "../logic/pregnancy";
 import { formatGrams } from "../logic/units";
-import { radius } from "../theme/theme";
+import { radius, type } from "../theme/theme";
 
 const WATER_GOAL = 10;
 
@@ -46,9 +47,9 @@ export default function TodayScreen() {
           <Label onAccent>{ga.daysUntilDue >= 0 ? `${ga.daysUntilDue} days to go` : `${-ga.daysUntilDue} days past due`}</Label>
         </Row>
         <View style={{ marginVertical: 12 }}>
-          <ProgressBar value={ga.progress} color={p.onAccent} track="rgba(42,14,32,0.15)" height={10} />
+          <ProgressBar value={ga.progress} color={p.onAccent} track="rgba(58,26,38,0.14)" height={10} />
         </View>
-        <Text style={{ color: p.onAccent, fontSize: 19, fontWeight: "700", letterSpacing: -0.3 }}>{stage.headline}</Text>
+        <Text style={{ color: p.onAccent, fontSize: 22, lineHeight: 27, fontFamily: type.display, letterSpacing: -0.2 }}>{stage.headline}</Text>
         <Body onAccent style={{ marginTop: 6, opacity: 0.86 }}>{stage.body}</Body>
         {weight ? (
           <Row style={{ marginTop: 12 }}>
@@ -81,13 +82,13 @@ export default function TodayScreen() {
       <Row style={{ alignItems: "stretch" }}>
         <Card style={{ flex: 1 }} onPress={() => nav.navigate("Nutrients")}>
           <Label>Nutrient score</Label>
-          <Text style={{ color: p.text, fontSize: 34, fontWeight: "800", marginTop: 6 }}>{score}</Text>
+          <Text style={{ color: p.text, fontSize: 38, fontFamily: type.display, marginTop: 4 }}>{score}</Text>
           <Body soft style={{ fontSize: 13 }}>{statuses.filter((s) => s.state === "met").length} of {statuses.filter((s) => s.def.kind === "goal").length} goals met</Body>
         </Card>
         <Card style={{ flex: 1 }}>
           <Label>Water</Label>
-          <Text style={{ color: p.text, fontSize: 34, fontWeight: "800", marginTop: 6 }}>
-            {water}<Text style={{ fontSize: 16, color: p.textSoft }}> / {WATER_GOAL} cups</Text>
+          <Text style={{ color: p.text, fontSize: 38, fontFamily: type.display, marginTop: 4 }}>
+            {water}<Text style={{ fontSize: 15, color: p.textSoft, fontWeight: "600" }}> / {WATER_GOAL} cups</Text>
           </Text>
           <Row style={{ marginTop: 6 }}>
             <Pressable accessibilityLabel="Remove a cup of water" onPress={() => addWater(-1)} style={{ width: 36, height: 36, borderRadius: 18, borderWidth: 1, borderColor: p.border, alignItems: "center", justifyContent: "center" }}>

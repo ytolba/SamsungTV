@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
-import { FlatList, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { FlatList, Pressable, ScrollView, View } from "react-native";
+import { Text, TextInput } from "../components/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
@@ -21,8 +22,8 @@ export default function CanIScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: p.background }} edges={["top"]}>
       <View style={{ paddingHorizontal: 20, width: "100%", maxWidth: 640, alignSelf: "center" }}>
-        <Text style={{ fontFamily: type.mono, fontSize: 10, letterSpacing: 1.5, color: p.textSoft, marginTop: 14 }}>SAFETY CHECK</Text>
-        <Text style={{ color: p.text, fontSize: 26, fontWeight: "700", letterSpacing: -0.7, marginTop: 4 }} accessibilityRole="header">Can I…?</Text>
+        <Text style={{ fontFamily: type.bold, fontSize: 12, letterSpacing: 1.2, color: p.accentText, marginTop: 14 }}>SAFETY CHECK</Text>
+        <Text style={{ color: p.text, fontSize: 30, fontFamily: type.display, letterSpacing: -0.4, marginTop: 2 }} accessibilityRole="header">Can I…?</Text>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: p.surface, borderWidth: 1, borderColor: p.border, borderRadius: radius.pill, paddingHorizontal: 14, marginTop: 14, minHeight: 48 }}>
           <Ionicons name="search" size={18} color={p.textSoft} />
           <TextInput

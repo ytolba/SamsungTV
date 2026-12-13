@@ -1,8 +1,10 @@
 import React, { useMemo, useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "../components/Text";
 import { Brand } from "../components/Brand";
 import { Body, Button, Card, Chip, Disclaimer, Field, Label, Row, ScreenShell, SectionTitle, Segmented } from "../components/ui";
 import { usePalette } from "../contexts/AppearanceContext";
+import { type } from "../theme/theme";
 import { usePregnancy, type Profile, type Units } from "../contexts/PregnancyContext";
 import type { Diet } from "../logic/nutrition";
 import { BMI_LABEL, bmi, bmiCategory, dueDateFromLMP, formatWeek, gestationalAge, parseDate, toISODate } from "../logic/pregnancy";
@@ -91,9 +93,11 @@ export default function OnboardingScreen({ onDone, onBack }: { onDone?: () => vo
       {!existing ? (
         <View style={{ paddingTop: 28, paddingBottom: 18 }}>
           <Brand size={34} />
-          <Text style={{ color: p.text, fontSize: 30, fontWeight: "700", letterSpacing: -0.8, marginTop: 26 }}>Grow them strong.</Text>
+          <Text style={{ color: p.text, fontSize: 36, lineHeight: 42, fontFamily: type.display, letterSpacing: -0.5, marginTop: 28 }}>
+            Strict about what matters.{"\n"}<Text style={{ fontFamily: type.displayItalic, color: p.accentText }}>Gentle on you.</Text>
+          </Text>
           <Body soft style={{ marginTop: 8 }}>
-            What's safe, what to eat for the baby's growth this week, and the markers to hit. A few details to personalise it:
+            Clear answers on what's safe, what to eat for your baby's growth each week, and the checkups and markers that matter. Tell us a little about you:
           </Body>
         </View>
       ) : null}

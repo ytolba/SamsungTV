@@ -1,5 +1,6 @@
 import React from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { Text } from "../components/Text";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { Body, Button, Card, Disclaimer, ProgressBar, Row, ScreenShell, SectionTitle } from "../components/ui";
@@ -8,13 +9,14 @@ import { usePregnancy } from "../contexts/PregnancyContext";
 import { FOOD_BY_ID } from "../data/foods";
 import { NUTRIENT_BY_ID } from "../data/nutrients";
 import { dailyScore, dailyStatus, formatAmount, suggestFoods, type NutrientStatus } from "../logic/nutrition";
-import type { Palette } from "../theme/theme";
+import { type, type Palette } from "../theme/theme";
 
 export function statusColor(p: Palette, s: NutrientStatus) {
   switch (s.state) {
     case "met": return p.good;
+    // Shortfalls stay soft rose: encouraging, not alarming. Red is kept for real limits.
     case "partial": return p.accentDim;
-    case "low": return p.danger;
+    case "low": return p.accent;
     case "under-limit": return p.good;
     case "near-limit": return p.caution;
     case "over-limit": return p.danger;
@@ -32,7 +34,7 @@ export default function NutrientsScreen() {
   const caffeine = statuses.find((s) => s.def.id === "caffeine")!;
 
   return (
-    <ScreenShell eyebrow="Today's nutrients" title="Feed the growth" action={
+    <ScreenShell eyebrow="Today's nutrients" title="Nourish baby" action={
       <Pressable accessibilityLabel="Log food" onPress={() => nav.navigate("AddFood")} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: p.accent, alignItems: "center", justifyContent: "center" }}>
         <Ionicons name="add" size={24} color={p.onAccent} />
       </Pressable>
@@ -40,7 +42,7 @@ export default function NutrientsScreen() {
       <Card tone="accent">
         <Row style={{ justifyContent: "space-between" }}>
           <View style={{ flex: 1 }}>
-            <Text style={{ color: p.onAccent, fontSize: 44, fontWeight: "800", letterSpacing: -1 }}>{score}</Text>
+            <Text style={{ color: p.onAccent, fontSize: 48, fontFamily: type.display, letterSpacing: -0.5 }}>{score}</Text>
             <Body onAccent style={{ fontWeight: "600" }}>Nutrient score today</Body>
           </View>
           <View style={{ alignItems: "flex-end" }}>
