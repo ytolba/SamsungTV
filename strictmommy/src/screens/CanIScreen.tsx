@@ -64,7 +64,28 @@ export default function CanIScreen() {
         ListEmptyComponent={
           <View style={{ padding: 20, alignItems: "center" }}>
             <Text style={{ color: p.text, fontWeight: "700", fontSize: 16 }}>No match for "{query}"</Text>
-            <Text style={{ color: p.textSoft, textAlign: "center", marginTop: 6 }}>Try a simpler word or a brand name. For anything not listed, ask your pharmacist or provider. In the US, MotherToBaby (1-866-626-6847) answers free.</Text>
+            <Text style={{ color: p.textSoft, textAlign: "center", marginTop: 6 }}>Try a simpler word or a brand name, or ask about it below. For medicines, your pharmacist or MotherToBaby (1-866-626-6847, free) can help too.</Text>
+          </View>
+        }
+        ListFooterComponent={
+          <View style={{ flexDirection: "row", gap: 8, marginTop: 6 }}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => nav.navigate("Ask", query.trim() ? { q: `Is ${query.trim()} safe while pregnant?` } : undefined)}
+              style={({ pressed }) => ({ flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, minHeight: 48, borderRadius: radius.pill, backgroundColor: p.accent, opacity: pressed ? 0.8 : 1 })}
+            >
+              <Ionicons name="chatbubble-ellipses" size={17} color={p.onAccent} />
+              <Text style={{ color: p.onAccent, fontWeight: "800" }} numberOfLines={1}>{query.trim() ? `Ask about "${query.trim().slice(0, 18)}"` : "Ask a question"}</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Scan a product"
+              onPress={() => nav.navigate("Scan", { mode: "product" })}
+              style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, minHeight: 48, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: p.surface, borderWidth: 1, borderColor: p.border, opacity: pressed ? 0.8 : 1 })}
+            >
+              <Ionicons name="barcode-outline" size={18} color={p.text} />
+              <Text style={{ color: p.text, fontWeight: "800" }}>Scan</Text>
+            </Pressable>
           </View>
         }
         renderItem={({ item }) => (

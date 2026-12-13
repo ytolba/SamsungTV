@@ -1,4 +1,5 @@
 import type { NutrientId } from "./nutrients";
+import type { SourceId } from "./sources";
 
 /**
  * Week-by-week content: prenatal screenings, the baby's development and which
@@ -18,21 +19,23 @@ export type Screening = {
   what: string;
   /** Extra detail for one group only, e.g. Rh-negative. */
   note?: string;
+  sources?: SourceId[];
 };
 
 export const SCREENINGS: Screening[] = [
-  { id: "first-visit", name: "First prenatal visit", fromWeek: 6, toWeek: 10, what: "Confirms your due date and checks blood type and Rh factor, hemoglobin (anemia), immunity to rubella and chickenpox, HIV, hepatitis B and C, syphilis, and a urine culture. Many practices do a dating ultrasound too." },
-  { id: "cfdna", name: "Cell-free DNA screening (NIPT)", fromWeek: 10, toWeek: 22, optional: true, what: "A blood test that screens for Down syndrome and other chromosome conditions. It can also tell you the sex if you want to know." },
-  { id: "nt-scan", name: "Nuchal translucency ultrasound", fromWeek: 11, toWeek: 14, optional: true, what: "Measures fluid at the back of the baby's neck as part of first-trimester screening." },
-  { id: "aspirin", name: "Ask about low-dose aspirin", fromWeek: 12, toWeek: 16, what: "If you're at higher risk of preeclampsia (high blood pressure, diabetes, twins, previous preeclampsia, or several moderate risk factors), low-dose aspirin started by 16 weeks lowers that risk." },
-  { id: "quad", name: "Quad screen / AFP", fromWeek: 15, toWeek: 22, optional: true, what: "A blood test that screens for neural tube defects and some chromosome conditions." },
+  { id: "first-visit", name: "First prenatal visit", fromWeek: 6, toWeek: 10, what: "Confirms your due date and checks blood type and Rh factor, hemoglobin (anemia), immunity to rubella and chickenpox, HIV, hepatitis B and C, syphilis, and a urine culture. Many practices do a dating ultrasound too." , sources: ["acog-co700-due-date", "acog-syphilis-2024"] },
+  { id: "cfdna", name: "Cell-free DNA screening (NIPT)", fromWeek: 10, toWeek: 22, optional: true, what: "A blood test that screens for Down syndrome and other chromosome conditions. It can also tell you the sex if you want to know." , sources: ["acog-pb226-screening"] },
+  { id: "nt-scan", name: "Nuchal translucency ultrasound", fromWeek: 11, toWeek: 13, optional: true, what: "Measures fluid at the back of the baby's neck as part of first-trimester screening." , sources: ["acog-pb226-screening"] },
+  { id: "aspirin", name: "Ask about low-dose aspirin", fromWeek: 12, toWeek: 16, what: "If you're at higher risk of preeclampsia (high blood pressure, diabetes, twins, previous preeclampsia, or several moderate risk factors), low-dose aspirin started by 16 weeks lowers that risk." , sources: ["uspstf-aspirin"] },
+  { id: "quad", name: "Quad screen / AFP", fromWeek: 15, toWeek: 22, optional: true, what: "A blood test that screens for neural tube defects and some chromosome conditions." , sources: ["acog-pb226-screening"] },
   { id: "anatomy", name: "Anatomy ultrasound", fromWeek: 18, toWeek: 22, what: "A detailed scan of the baby's organs, spine, heart, limbs and growth, plus the placenta's position." },
-  { id: "glucose", name: "Glucose screening (gestational diabetes)", fromWeek: 24, toWeek: 28, what: "You drink a sugary solution, then have a blood draw. Your hemoglobin and antibodies are often rechecked at the same visit." },
-  { id: "rhogam", name: "Rh immune globulin (if Rh-negative)", fromWeek: 28, toWeek: 28, what: "Given only if your blood type is Rh-negative. It stops your body making antibodies against an Rh-positive baby.", note: "Only if you're Rh-negative" },
-  { id: "kick-counts", name: "Start daily kick counts", fromWeek: 28, toWeek: 40, what: "Get to know your baby's normal movement pattern. Use the kick counter in Markers." },
-  { id: "tdap", name: "Tdap vaccine", fromWeek: 27, toWeek: 36, what: "Recommended every pregnancy, ideally early in this window, to protect your newborn from whooping cough." },
-  { id: "rsv", name: "RSV vaccine (Sept–Jan)", fromWeek: 32, toWeek: 36, what: "Given during RSV season. Alternatively, the baby can get an RSV antibody shot after birth." },
-  { id: "gbs", name: "Group B strep swab", fromWeek: 36, toWeek: 37, what: "A quick swab. If it's positive, you get IV antibiotics in labour to protect the baby." },
+  { id: "glucose", name: "Glucose screening (gestational diabetes)", fromWeek: 24, toWeek: 28, what: "You drink a sugary solution, then have a blood draw. Hemoglobin and antibodies are often rechecked at the same visit, and ACOG now recommends rechecking syphilis around 28 weeks for everyone." , sources: ["acog-pb190-gdm", "acog-syphilis-2024"] },
+  { id: "mood", name: "Mood & anxiety check-in", fromWeek: 24, toWeek: 32, what: "ACOG recommends screening for depression and anxiety at least once in pregnancy. Feeling low, anxious or not like yourself is common and very treatable, so mention it at any visit.", sources: ["acog-cpg5-mental-health"] },
+  { id: "rhogam", name: "Rh immune globulin (if Rh-negative)", fromWeek: 28, toWeek: 28, what: "Given only if your blood type is Rh-negative. It stops your body making antibodies against an Rh-positive baby.", note: "Only if you're Rh-negative" , sources: ["acog-pb181-rh"] },
+  { id: "kick-counts", name: "Start daily kick counts", fromWeek: 28, toWeek: 40, what: "Get to know your baby's normal movement pattern. Use the kick counter in Markers." , sources: ["acog-pb229-surveillance", "moore-1989-kicks"] },
+  { id: "tdap", name: "Tdap vaccine", fromWeek: 27, toWeek: 36, what: "Recommended every pregnancy, ideally early in this window, to protect your newborn from whooping cough." , sources: ["cdc-vaccines-pregnancy"] },
+  { id: "rsv", name: "RSV vaccine (Sept–Jan)", fromWeek: 32, toWeek: 36, what: "Given during RSV season. Alternatively, the baby can get an RSV antibody shot after birth." , sources: ["cdc-vaccines-pregnancy"] },
+  { id: "gbs", name: "Group B strep swab", fromWeek: 36, toWeek: 37, what: "A quick swab. If it's positive, you get IV antibiotics in labour to protect the baby." , sources: ["acog-co797-gbs"] },
   { id: "birth-plan", name: "Birth plan & hospital bag", fromWeek: 35, toWeek: 37, what: "Pre-register at your hospital, install the car seat, and talk through your plan and your postpartum support." },
   { id: "weekly-visits", name: "Weekly visits begin", fromWeek: 36, toWeek: 40, what: "Visits are about every 4 weeks until 28, every 2 weeks until 36, then weekly." },
   { id: "postdates", name: "Post-dates plan", fromWeek: 39, toWeek: 41, what: "Discuss induction timing and extra monitoring if you go past your due date." },
@@ -79,12 +82,16 @@ export const FETAL_WEIGHT_G: Record<number, number> = {
  * Body markers and the thresholds that matter in pregnancy.
  *  - Blood pressure: ACOG Practice Bulletin 222. 140/90 or higher is
  *    hypertension; 160/110 or higher is severe and needs care right away.
- *  - Glucose: ACOG targets when monitoring gestational diabetes.
+ *  - Glucose: ACOG Practice Bulletin 190 targets when monitoring gestational
+ *    diabetes; lows use the ADA hypoglycemia levels.
  *  - Hemoglobin: CDC anemia cut-offs by trimester.
  */
 export const BP_THRESHOLDS = { elevatedSys: 140, elevatedDia: 90, severeSys: 160, severeDia: 110 } as const;
 
 export const GLUCOSE_TARGETS = { fasting: 95, oneHour: 140, twoHour: 120 } as const;
+
+/** ADA hypoglycemia levels, mg/dL. */
+export const GLUCOSE_LOW = { level1: 70, level2: 54 } as const;
 
 export const HEMOGLOBIN_MIN: Record<1 | 2 | 3, number> = { 1: 11, 2: 10.5, 3: 11 };
 
@@ -93,6 +100,8 @@ export const HEMOGLOBIN_MIN: Record<1 | 2 | 3, number> = { 1: 11, 2: 10.5, 3: 11
  * AWHONN urgent maternal warning signs. Any of these means call your provider
  * now, or 911 for an emergency.
  */
+export const WARNING_SIGNS_SOURCES: SourceId[] = ["cdc-hear-her"];
+
 export const WARNING_SIGNS: string[] = [
   "Vaginal bleeding, or fluid leaking",
   "A severe headache that won't go away, or vision changes (blurring, spots, flashing lights)",

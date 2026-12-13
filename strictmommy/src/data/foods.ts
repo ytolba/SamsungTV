@@ -101,6 +101,11 @@ export const FOODS: Food[] = [
   { id: "prenatal", name: "Prenatal vitamin (typical)", serving: "1 daily dose", group: "Supplements", nutrients: { folate: 680, iron: 27, iodine: 150, vitaminD: 400, b12: 2.6, calcium: 200, choline: 55 }, note: "Brands differ a lot. Check your label, especially for iodine, choline and DHA." },
   { id: "dha-supp", name: "DHA supplement (fish or algae oil)", serving: "1 softgel", group: "Supplements", nutrients: { dha: 200 }, note: "Not cod liver oil." },
   { id: "choline-supp", name: "Choline supplement", serving: "1 capsule", group: "Supplements", nutrients: { choline: 250 } },
+  { id: "folic-acid-supp", name: "Folic acid tablet", serving: "400 mcg tablet", group: "Supplements", nutrients: { folate: 680 }, note: "400 mcg folic acid = 680 mcg DFE. Prescribed 4 mg doses are on purpose; follow your provider." },
+  { id: "iron-supp", name: "Iron tablet (ferrous sulfate 325 mg)", serving: "1 tablet", group: "Supplements", nutrients: { iron: 65 }, note: "65 mg elemental iron. Usually prescribed for anemia. Take with vitamin C, away from calcium and tea." },
+  { id: "vitd-supp", name: "Vitamin D3", serving: "1,000 IU softgel", group: "Supplements", nutrients: { vitaminD: 1000 } },
+  { id: "calcium-supp", name: "Calcium supplement", serving: "500 mg tablet", group: "Supplements", nutrients: { calcium: 500 }, note: "Your body absorbs calcium best 500 mg at a time. Take it apart from iron." },
+  { id: "iodine-supp", name: "Iodine (potassium iodide)", serving: "150 mcg tablet", group: "Supplements", nutrients: { iodine: 150 }, note: "The American Thyroid Association advises 150 mcg a day in pregnancy if your prenatal has none." },
 ];
 
 export const FOOD_BY_ID: Record<string, Food> = Object.fromEntries(FOODS.map((f) => [f.id, f]));

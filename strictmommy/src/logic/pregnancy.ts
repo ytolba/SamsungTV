@@ -153,31 +153,37 @@ export function gainGuideline(category: BmiCategory, twins: boolean): GainGuidel
 }
 
 /**
- * The recommended cumulative gain range at a given week, for a singleton.
- * Weeks 0–13: linear up to the first-trimester range. From week 13, add the
- * weekly rate. The result is capped at the total range.
- * For twins (no weekly rate) the range is interpolated linearly from the
- * first-trimester range at week 13 to the total range at week 40.
+ * The recommended cumulative gain range at a given week.
+ *
+ * Weeks 0–13: linear up to the first-trimester range (IOM: 0.5–2 kg total).
+ *
+ * After week 13, IOM gives two statements that don't reconcile exactly: a
+ * weekly rate for the 2nd and 3rd trimesters, and a total for the pregnancy.
+ * For a normal BMI, 2 kg + 27 weeks at the weekly rate ends at 10.3–14.3 kg,
+ * while the total is 11.3–15.9 kg. So we compute both models (the weekly-rate
+ * line, and a straight line from the first-trimester range to the total at
+ * week 40) and show their union, capped at the total. A gain consistent with
+ * either IOM statement is "within", which avoids flagging healthy gains.
+ *
+ * Twins have no weekly rate in IOM 2009, so only the total-anchored line is
+ * used.
  */
 export function expectedGainAtWeek(category: BmiCategory, twins: boolean, week: number): [number, number] {
   const g = gainGuideline(category, twins);
   const w = Math.max(0, Math.min(40, week));
+  const [t1Low, t1High] = FIRST_TRIMESTER_GAIN_KG;
   if (w <= 13) {
     const f = w / 13;
-    return [round1(FIRST_TRIMESTER_GAIN_KG[0] * f), round1(FIRST_TRIMESTER_GAIN_KG[1] * f)];
+    return [round1(t1Low * f), round1(t1High * f)];
   }
   const after = w - 13;
-  if (g.weeklyKg) {
-    return [
-      round1(Math.min(g.totalKg[0], FIRST_TRIMESTER_GAIN_KG[0] + after * g.weeklyKg[0])),
-      round1(Math.min(g.totalKg[1], FIRST_TRIMESTER_GAIN_KG[1] + after * g.weeklyKg[1])),
-    ];
-  }
   const f = after / 27;
-  return [
-    round1(FIRST_TRIMESTER_GAIN_KG[0] + (g.totalKg[0] - FIRST_TRIMESTER_GAIN_KG[0]) * f),
-    round1(FIRST_TRIMESTER_GAIN_KG[1] + (g.totalKg[1] - FIRST_TRIMESTER_GAIN_KG[1]) * f),
-  ];
+  const anchoredLow = t1Low + (g.totalKg[0] - t1Low) * f;
+  const anchoredHigh = t1High + (g.totalKg[1] - t1High) * f;
+  if (!g.weeklyKg) return [round1(anchoredLow), round1(anchoredHigh)];
+  const rateLow = t1Low + after * g.weeklyKg[0];
+  const rateHigh = t1High + after * g.weeklyKg[1];
+  return [round1(Math.min(anchoredLow, rateLow)), round1(Math.min(g.totalKg[1], Math.max(anchoredHigh, rateHigh)))];
 }
 
 export type GainStatus = "below" | "within" | "above";
@@ -189,9 +195,10 @@ export function gainStatus(gainKg: number, range: [number, number]): GainStatus 
 }
 
 /**
- * Extra daily calories on top of pre-pregnancy needs, singleton (IOM / DRI):
- * none in the first trimester, about 340 kcal in the second and 450 in the
- * third.
+ * Extra daily calories on top of pre-pregnancy needs, singleton (National
+ * Academies DRI 2005, Dietary Guidelines 2020–2025): none in the first
+ * trimester, 340 kcal in the second and 452 (shown as 450) in the third.
+ * There's no official figure for twins; providers usually add more.
  */
 export function extraCalories(trimester: Trimester): number {
   return trimester === 1 ? 0 : trimester === 2 ? 340 : 450;

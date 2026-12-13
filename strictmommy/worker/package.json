@@ -1,0 +1,25 @@
+{
+  "name": "strictmommy-worker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "StrictMommy API on Cloudflare Workers + D1: accounts, backup, RevenueCat webhook, AI (Claude), legal pages.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "rm -rf .test-build && tsc -p tsconfig.tests.json && node --test .test-build/worker/test/*.test.js",
+    "db:migrate:local": "wrangler d1 migrations apply strictmommy --local",
+    "db:migrate": "wrangler d1 migrations apply strictmommy --remote",
+    "build:check": "wrangler deploy --dry-run --outdir .wrangler/dry-run"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.20.0",
+    "zod": "4.1.12"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "4.20251210.0",
+    "@types/node": "22.19.1",
+    "typescript": "5.9.3",
+    "wrangler": "4.54.0"
+  }
+}

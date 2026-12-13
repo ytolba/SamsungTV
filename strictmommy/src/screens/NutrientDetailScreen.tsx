@@ -9,6 +9,7 @@ import { usePregnancy } from "../contexts/PregnancyContext";
 import { NUTRIENT_BY_ID, type NutrientId } from "../data/nutrients";
 import { dailyStatus, formatAmount, topSources } from "../logic/nutrition";
 import { statusColor } from "./NutrientsScreen";
+import { Sources } from "../components/Sources";
 
 export default function NutrientDetailScreen() {
   const p = usePalette();
@@ -28,7 +29,7 @@ export default function NutrientDetailScreen() {
           <Text style={{ color: p.text, fontWeight: "700" }}>{formatAmount(status.amount, "")}/ {formatAmount(status.target, def.unit)}</Text>
         </Row>
         <ProgressBar value={status.ratio} color={statusColor(p, status)} height={10} />
-        {def.upperLimit ? <Body soft style={{ fontSize: 13, marginTop: 10 }}>Upper limit: {formatAmount(def.upperLimit.amount, def.unit)}. {def.upperLimit.note}</Body> : null}
+        {def.upperLimit ? <Body soft style={{ fontSize: 13, marginTop: 10 }}>Upper limit: {formatAmount(targetProfile.ageGroup === "teen" && def.teenUpperLimit ? def.teenUpperLimit : def.upperLimit.amount, def.id === "folate" ? "mcg folic acid" : def.unit)}. {def.upperLimit.note}</Body> : null}
         {status.target !== def.target ? <Body soft style={{ fontSize: 13, marginTop: 6 }}>Your target is adjusted for your profile (standard: {formatAmount(def.target, def.unit)}).</Body> : null}
       </Card>
 
@@ -65,6 +66,7 @@ export default function NutrientDetailScreen() {
           </Row>
         </Card>
       ))}
+      <Sources ids={def.sources} />
       <Disclaimer />
     </ScreenShell>
   );

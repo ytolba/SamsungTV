@@ -35,3 +35,31 @@ export function searchSafety(query: string, category?: SafetyCategory | null): S
   }
   return scored.sort((a, b) => b.score - a.score || RISK[a.item.verdict] - RISK[b.item.verdict] || a.item.name.localeCompare(b.item.name)).map((s) => s.item);
 }
+
+/**
+ * Catalog entries named inside a free-text question ("can I eat brie on a
+ * cracker?" → Soft cheese). Used by Ask: the app shows these instantly, even
+ * offline, and the server hands the full entries to the AI as grounding.
+ * Longer (more specific) name matches rank first.
+ */
+const GENERIC = new Set(["drink", "drinks", "food", "foods", "medicine", "pain reliever"]);
+
+export function matchCatalog(question: string, max = 5): SafetyItem[] {
+  const q = ` ${norm(question)} `;
+  const scored: { item: SafetyItem; score: number }[] = [];
+  for (const item of SAFETY) {
+    let best = 0;
+    for (const raw of [item.name, ...(item.aliases ?? [])]) {
+      // "Soft cheese (brie, feta, goat)" → "soft cheese"; "Hot tubs & saunas" → "hot tubs", "saunas".
+      for (const part of raw.replace(/\(.*?\)/g, "").split(/\s*(?:&|\/|,|\bor\b)\s*/i)) {
+        const n = norm(part);
+        // Skip fragments too generic to mean anything alone ("raw" from "Raw or runny eggs", "drink").
+        if (n.length < 3 || GENERIC.has(n) || (part !== raw && !n.includes(" ") && n.length < 5)) continue;
+        const variants = [n, `${n}s`, `${n}es`, n.endsWith("s") ? n.slice(0, -1) : n];
+        if (variants.some((v) => q.includes(` ${v} `))) best = Math.max(best, n.length);
+      }
+    }
+    if (best > 0) scored.push({ item, score: best });
+  }
+  return scored.sort((a, b) => b.score - a.score || RISK[a.item.verdict] - RISK[b.item.verdict]).slice(0, max).map((s) => s.item);
+}

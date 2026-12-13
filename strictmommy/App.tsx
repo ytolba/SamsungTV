@@ -15,6 +15,10 @@ import { DarkTheme, DefaultTheme, NavigationContainer } from "@react-navigation/
 import AppNavigator from "./src/navigation/AppNavigator";
 import { AppearanceProvider, useAppearance } from "./src/contexts/AppearanceContext";
 import { PregnancyProvider } from "./src/contexts/PregnancyContext";
+import { AccountProvider } from "./src/contexts/AccountContext";
+import { SubscriptionProvider } from "./src/contexts/SubscriptionContext";
+import { BackgroundTasks } from "./src/lib/BackgroundTasks";
+import { navigationRef } from "./src/navigation/navigationRef";
 import { type } from "./src/theme/theme";
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -50,7 +54,7 @@ function Root() {
     },
   };
   return (
-    <NavigationContainer theme={navTheme} documentTitle={{ formatter: () => "StrictMommy" }}>
+    <NavigationContainer ref={navigationRef} theme={navTheme} documentTitle={{ formatter: () => "StrictMommy" }}>
       <StatusBar style={resolvedMode === "dark" ? "light" : "dark"} />
       <AppNavigator />
     </NavigationContainer>
@@ -63,7 +67,12 @@ export default function App() {
       <SafeAreaProvider>
         <AppearanceProvider>
           <PregnancyProvider>
-            <Root />
+            <AccountProvider>
+              <SubscriptionProvider>
+                <BackgroundTasks />
+                <Root />
+              </SubscriptionProvider>
+            </AccountProvider>
           </PregnancyProvider>
         </AppearanceProvider>
       </SafeAreaProvider>

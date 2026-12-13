@@ -14,10 +14,19 @@ import NutrientsScreen from "../screens/NutrientsScreen";
 import MarkersScreen from "../screens/MarkersScreen";
 import ProfileScreen from "../screens/ProfileScreen";
 import OnboardingScreen from "../screens/OnboardingScreen";
+import OnboardingFlow from "../onboarding/OnboardingFlow";
+import PaywallScreen from "../screens/PaywallScreen";
+import LegalScreen from "../screens/LegalScreen";
+import AskScreen from "../screens/AskScreen";
+import ScanScreen from "../screens/ScanScreen";
+import AccountScreen from "../screens/AccountScreen";
+import { useAccount } from "../contexts/AccountContext";
+import { useSubscription } from "../contexts/SubscriptionContext";
 import SafetyDetailScreen from "../screens/SafetyDetailScreen";
 import NutrientDetailScreen from "../screens/NutrientDetailScreen";
 import AddFoodScreen from "../screens/AddFoodScreen";
 import KickCounterScreen from "../screens/KickCounterScreen";
+import ScienceScreen from "../screens/ScienceScreen";
 
 export type TabParamList = { Today: undefined; CanI: undefined; Nutrients: undefined; Markers: undefined; Profile: undefined };
 
@@ -73,14 +82,28 @@ function EditProfile({ navigation }: any) {
   return <OnboardingScreen onBack={() => navigation.goBack()} onDone={() => navigation.goBack()} />;
 }
 
+/**
+ * Gate order: onboarding (profile + accepted disclaimer) → paywall (premium
+ * entitlement) → the app. Legal documents are reachable from every stage.
+ */
 export default function AppNavigator() {
   const p = usePalette();
-  const { ready, profile } = usePregnancy();
-  if (!ready) return <View style={{ flex: 1, backgroundColor: p.background }} />;
+  const { ready, profile, data } = usePregnancy();
+  const account = useAccount();
+  const sub = useSubscription();
+  const onboarded = !!profile && !!data.consent.termsAt;
+  const checkingSubscription = onboarded && sub.status === "loading";
+  if (!ready || !account.ready || checkingSubscription) return <View style={{ flex: 1, backgroundColor: p.background }} />;
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false, cardStyle: { backgroundColor: p.background } }}>
-      {!profile ? (
-        <Stack.Screen name="Onboarding" component={OnboardingScreen} />
+    <Stack.Navigator
+      // headerMode "float" (already the iOS default) also stops the web build from
+      // letting a long screen grow the whole page, which pushed Ask's composer off-screen.
+      screenOptions={{ headerShown: false, headerMode: "float", cardStyle: { backgroundColor: p.background } }}
+    >
+      {!onboarded ? (
+        <Stack.Screen name="Onboarding" component={OnboardingFlow} />
+      ) : !sub.isPremium ? (
+        <Stack.Screen name="Paywall" component={PaywallScreen} />
       ) : (
         <>
           <Stack.Screen name="Tabs" component={Tabs} />
@@ -89,8 +112,13 @@ export default function AppNavigator() {
           <Stack.Screen name="AddFood" component={AddFoodScreen} options={{ presentation: "modal" }} />
           <Stack.Screen name="KickCounter" component={KickCounterScreen} />
           <Stack.Screen name="EditProfile" component={EditProfile} />
+          <Stack.Screen name="Science" component={ScienceScreen} />
+          <Stack.Screen name="Ask" component={AskScreen} />
+          <Stack.Screen name="Scan" component={ScanScreen} options={{ presentation: "modal" }} />
+          <Stack.Screen name="Account" component={AccountScreen} />
         </>
       )}
+      <Stack.Screen name="Legal" component={LegalScreen} />
     </Stack.Navigator>
   );
 }

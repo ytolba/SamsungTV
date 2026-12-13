@@ -8,7 +8,7 @@ import { usePalette } from "../contexts/AppearanceContext";
 import { usePregnancy } from "../contexts/PregnancyContext";
 import { FOOD_BY_ID } from "../data/foods";
 import { NUTRIENT_BY_ID } from "../data/nutrients";
-import { dailyScore, dailyStatus, formatAmount, suggestFoods, type NutrientStatus } from "../logic/nutrition";
+import { dailyScore, dailyStatus, entryInfo, formatAmount, suggestFoods, upperLimitWarnings, type NutrientStatus } from "../logic/nutrition";
 import { type, type Palette } from "../theme/theme";
 
 export function statusColor(p: Palette, s: NutrientStatus) {
@@ -32,6 +32,7 @@ export default function NutrientsScreen() {
   const score = dailyScore(statuses);
   const suggestions = suggestFoods(statuses, targetProfile.diet, 4);
   const caffeine = statuses.find((s) => s.def.id === "caffeine")!;
+  const limitWarnings = upperLimitWarnings(entries, targetProfile);
 
   return (
     <ScreenShell eyebrow="Today's nutrients" title="Nourish baby" action={
@@ -51,6 +52,20 @@ export default function NutrientsScreen() {
           </View>
         </Row>
       </Card>
+
+      {limitWarnings.map((w) => (
+        <Card key={w.def.id} onPress={() => nav.navigate("NutrientDetail", { id: w.def.id })}>
+          <Row style={{ alignItems: "flex-start" }}>
+            <Ionicons name="information-circle" size={20} color={p.caution} style={{ marginTop: 1 }} />
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: p.text, fontWeight: "700", fontSize: 15 }}>{w.def.name} is above the upper limit</Text>
+              <Body soft style={{ fontSize: 13.5 }}>
+                {w.supplementsOnly ? "Folic acid from supplements" : "Today's total"} is about {formatAmount(w.amount, w.def.id === "folate" ? "mcg" : w.def.unit)}, over {formatAmount(w.limit, w.def.id === "folate" ? "mcg" : w.def.unit)}. If your provider prescribed this, follow their plan; otherwise check your supplements with them.
+              </Body>
+            </View>
+          </Row>
+        </Card>
+      ))}
 
       {entries.length === 0 ? (
         <Card tone="muted">
@@ -102,7 +117,7 @@ export default function NutrientsScreen() {
       <SectionTitle>Logged today</SectionTitle>
       {entries.length === 0 ? <Body soft>Nothing yet.</Body> : null}
       {entries.map((e) => {
-        const f = FOOD_BY_ID[e.foodId];
+        const f = entryInfo(e);
         if (!f) return null;
         return (
           <Card key={e.id}>
@@ -121,8 +136,12 @@ export default function NutrientsScreen() {
           </Card>
         );
       })}
-      <Button label="Log food" icon="add-circle" onPress={() => nav.navigate("AddFood")} style={{ marginTop: 6 }} />
+      <Row style={{ marginTop: 6 }}>
+        <Button label="Log food" icon="add-circle" onPress={() => nav.navigate("AddFood")} style={{ flex: 1 }} />
+        <Button label="Scan" variant="secondary" icon="camera-outline" onPress={() => nav.navigate("Scan", { mode: "meal" })} />
+      </Row>
       <Body soft style={{ fontSize: 12, marginTop: 14 }}>Nutrient values are typical USDA figures per serving and vary by brand and recipe.</Body>
+      <Button label="How we calculate these" variant="secondary" icon="flask-outline" onPress={() => nav.navigate("Science")} />
       <Disclaimer />
     </ScreenShell>
   );

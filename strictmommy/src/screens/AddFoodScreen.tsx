@@ -49,6 +49,9 @@ export default function AddFoodScreen() {
             <Ionicons name="close" size={20} color={p.text} />
           </Pressable>
           <Text style={{ color: p.text, fontSize: 28, fontFamily: type.display, flex: 1 }} accessibilityRole="header">Log food</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Scan a meal or label" hitSlop={8} onPress={() => nav.navigate("Scan", { mode: "meal" })} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: p.surface, borderWidth: 1, borderColor: p.border, alignItems: "center", justifyContent: "center" }}>
+            <Ionicons name="camera-outline" size={20} color={p.accentText} />
+          </Pressable>
           <Pressable onPress={() => nav.goBack()}><Text style={{ color: p.accentText, fontWeight: "700", fontSize: 16 }}>Done</Text></Pressable>
         </View>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: p.surface, borderWidth: 1, borderColor: p.border, borderRadius: radius.pill, paddingHorizontal: 14, marginTop: 14, minHeight: 46 }}>

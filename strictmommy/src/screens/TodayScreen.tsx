@@ -12,6 +12,7 @@ import { dailyScore, dailyStatus, formatAmount } from "../logic/nutrition";
 import { extraCalories, formatWeek } from "../logic/pregnancy";
 import { formatGrams } from "../logic/units";
 import { radius, type } from "../theme/theme";
+import { babySizeForWeek } from "../data/babySize";
 
 const WATER_GOAL = 10;
 
@@ -37,6 +38,8 @@ export default function TodayScreen() {
     .slice(0, 3);
 
   const weeksLeft = Math.max(0, Math.ceil(ga.daysUntilDue / 7));
+  const size = ga.weeks >= 4 ? babySizeForWeek(ga.weeks) : null;
+  const baby = profile.babyName?.trim() || "Baby";
   const kcal = extraCalories(ga.trimester);
 
   return (
@@ -49,6 +52,14 @@ export default function TodayScreen() {
         <View style={{ marginVertical: 12 }}>
           <ProgressBar value={ga.progress} color={p.onAccent} track="rgba(58,26,38,0.14)" height={10} />
         </View>
+        {size ? (
+          <Row style={{ marginBottom: 10 }}>
+            <Text style={{ fontSize: 34 }} accessibilityElementsHidden importantForAccessibility="no">{size.emoji}</Text>
+            <Text style={{ color: p.onAccent, fontWeight: "800", fontSize: 15, flex: 1 }}>
+              {baby} is about the size of {/^[aeiou]/i.test(size.thing) ? "an" : "a"} {size.thing}
+            </Text>
+          </Row>
+        ) : null}
         <Text style={{ color: p.onAccent, fontSize: 22, lineHeight: 27, fontFamily: type.display, letterSpacing: -0.2 }}>{stage.headline}</Text>
         <Body onAccent style={{ marginTop: 6, opacity: 0.86 }}>{stage.body}</Body>
         {weight ? (
@@ -59,7 +70,20 @@ export default function TodayScreen() {
         ) : null}
       </Card>
 
-      <SectionTitle>This week, feed the baby</SectionTitle>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Ask StrictMommy a question"
+        onPress={() => nav.navigate("Ask")}
+        style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: p.surface, borderWidth: 1, borderColor: p.border, borderRadius: radius.pill, paddingHorizontal: 16, minHeight: 50, opacity: pressed ? 0.8 : 1 })}
+      >
+        <Ionicons name="chatbubble-ellipses-outline" size={19} color={p.accentText} />
+        <Text style={{ color: p.textSoft, fontSize: 15, flex: 1 }}>Ask anything… "Can I eat brie?"</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Scan a meal or product" hitSlop={8} onPress={() => nav.navigate("Scan")}>
+          <Ionicons name="camera-outline" size={21} color={p.accentText} />
+        </Pressable>
+      </Pressable>
+
+      <SectionTitle>This week, feed {profile.babyName?.trim() || "the baby"}</SectionTitle>
       <Card>
         <Body soft style={{ marginBottom: 12 }}>{stage.focusWhy}</Body>
         {stage.focus.map((id) => {

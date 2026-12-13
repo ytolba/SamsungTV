@@ -9,6 +9,8 @@
  * talking to them.
  */
 
+import type { SourceId } from "./sources";
+
 export type Verdict = "safe" | "limit" | "avoid" | "ask";
 
 export type SafetyCategory = "Food" | "Drinks" | "Medicine" | "Vaccines" | "Beauty & skincare" | "Activities" | "Home & environment";
@@ -46,7 +48,7 @@ export const SAFETY: SafetyItem[] = [
   { id: "pate", name: "Refrigerated pâté & meat spreads", aliases: ["pate", "terrine", "liver pate"], category: "Food", verdict: "avoid", summary: "Refrigerated pâté is a listeria risk.", why: "Refrigerated pâtés are a known listeria source. Liver pâté is also very high in vitamin A.", howTo: ["Canned, shelf-stable pâté is OK occasionally."] },
   { id: "undercooked-meat", name: "Rare or undercooked meat", aliases: ["rare steak", "medium rare", "pink burger", "steak tartare", "carpaccio"], category: "Food", verdict: "avoid", summary: "Cook to a safe internal temperature.", why: "Undercooked meat can carry toxoplasma, E. coli and salmonella. Toxoplasmosis can harm the baby's brain and eyes.", howTo: ["Whole beef, pork or lamb: 145°F (63°C), then rest 3 minutes.", "Ground meat: 160°F (71°C). Poultry: 165°F (74°C).", "Use a meat thermometer; colour isn't reliable."] },
   { id: "liver", name: "Liver", aliases: ["chicken liver", "beef liver", "foie gras"], category: "Food", verdict: "limit", summary: "Very high in preformed vitamin A.", why: "Too much preformed vitamin A (retinol) is linked to birth defects. A 3 oz serving of beef liver has roughly twice the 3,000 mcg daily upper limit.", howTo: ["Small portions no more than once a month, if at all.", "Skip liver supplements and cod liver oil."] },
-  { id: "raw-eggs", name: "Raw or runny eggs", aliases: ["soft boiled", "sunny side up", "over easy", "homemade mayo", "aioli", "tiramisu", "eggnog", "cookie dough", "hollandaise", "caesar dressing"], category: "Food", verdict: "limit", summary: "Fine if pasteurized; otherwise cook firm.", why: "Raw eggs can carry salmonella. It rarely reaches the baby but can make you very sick and dehydrated.", howTo: ["Pasteurized in-shell eggs can be eaten runny.", "Store-bought mayo, Caesar dressing and eggnog use pasteurized eggs and are fine.", "Homemade versions: use pasteurized eggs."] },
+  { id: "raw-eggs", name: "Raw or runny eggs", aliases: ["eggs", "egg", "soft boiled", "sunny side up", "over easy", "homemade mayo", "aioli", "tiramisu", "eggnog", "cookie dough", "hollandaise", "caesar dressing"], category: "Food", verdict: "limit", summary: "Fine if pasteurized; otherwise cook firm.", why: "Raw eggs can carry salmonella. It rarely reaches the baby but can make you very sick and dehydrated.", howTo: ["Pasteurized in-shell eggs can be eaten runny.", "Store-bought mayo, Caesar dressing and eggnog use pasteurized eggs and are fine.", "Homemade versions: use pasteurized eggs."] },
   { id: "cookie-dough", name: "Raw cookie dough & batter", aliases: ["cake batter", "raw flour"], category: "Food", verdict: "avoid", summary: "Raw flour and raw egg both carry risk.", why: "Raw flour has caused E. coli outbreaks, and raw eggs can carry salmonella.", howTo: ["Edible cookie dough made with heat-treated flour and no egg is fine."] },
   { id: "soft-cheese", name: "Soft cheese (brie, feta, goat)", aliases: ["brie", "camembert", "feta", "goat cheese", "blue cheese", "gorgonzola", "ricotta", "mozzarella", "burrata", "chevre"], category: "Food", verdict: "limit", summary: "Pasteurized only. Hot and bubbling is safest.", why: "Unpasteurized soft cheese is a top listeria source. Pasteurized is much safer, though soft, moist cheese can still be contaminated after pasteurizing.", howTo: ["Check the label says 'made with pasteurized milk'.", "Baked brie, cheese on pizza, or anything cooked until bubbling is safest.", "Hard cheeses are the low-risk choice."] },
   { id: "queso-fresco", name: "Queso fresco & Latin-style soft cheese", aliases: ["queso blanco", "panela", "cotija", "requeson", "queso"], category: "Food", verdict: "limit", summary: "Linked to listeria outbreaks even when labelled pasteurized.", why: "Fresh Hispanic-style cheeses have been linked to several listeria outbreaks, some from contamination after pasteurization.", howTo: ["Eat only when cooked until hot and bubbling.", "Avoid any made with raw milk, including from street vendors."] },
@@ -171,3 +173,91 @@ export const SAFETY: SafetyItem[] = [
 export const SAFETY_CATEGORIES: SafetyCategory[] = ["Food", "Drinks", "Medicine", "Vaccines", "Beauty & skincare", "Activities", "Home & environment"];
 
 export const SAFETY_BY_ID: Record<string, SafetyItem> = Object.fromEntries(SAFETY.map((s) => [s.id, s]));
+
+/** Default sources by category, used when an item has no specific entry. */
+const CATEGORY_SOURCES: Record<SafetyCategory, SourceId[]> = {
+  Food: ["foodsafety-pregnancy", "acog-nutrition-faq"],
+  Drinks: ["acog-nutrition-faq"],
+  Medicine: ["mothertobaby"],
+  Vaccines: ["cdc-vaccines-pregnancy"],
+  "Beauty & skincare": ["mothertobaby"],
+  Activities: ["acog-co804-exercise"],
+  "Home & environment": ["mothertobaby"],
+};
+
+const LISTERIA: SourceId[] = ["foodsafety-pregnancy", "cdc-listeria"];
+const CAFFEINE: SourceId[] = ["acog-co462-caffeine"];
+const VACCINES: SourceId[] = ["cdc-vaccines-pregnancy"];
+const EXERCISE: SourceId[] = ["acog-co804-exercise"];
+const TRAVEL: SourceId[] = ["acog-travel-faq"];
+const TOXO: SourceId[] = ["cdc-toxoplasmosis", "foodsafety-pregnancy"];
+
+/** The guidance behind specific verdicts. */
+export const SAFETY_SOURCES: Record<string, SourceId[]> = {
+  "raw-sushi": ["foodsafety-pregnancy", "cdc-listeria", "fda-epa-fish"],
+  "cooked-sushi": ["fda-epa-fish", "foodsafety-pregnancy"],
+  "deli-meat": LISTERIA,
+  "cured-meat": [...LISTERIA, "cdc-toxoplasmosis"],
+  pate: LISTERIA,
+  "undercooked-meat": TOXO,
+  liver: ["ods-vitamin-a"],
+  "raw-eggs": ["foodsafety-pregnancy"],
+  "cookie-dough": ["foodsafety-pregnancy"],
+  "soft-cheese": LISTERIA,
+  "queso-fresco": LISTERIA,
+  "hard-cheese": LISTERIA,
+  "raw-milk": LISTERIA,
+  "high-mercury-fish": ["fda-epa-fish"],
+  "low-mercury-fish": ["fda-epa-fish", "ods-omega3"],
+  tuna: ["fda-epa-fish"],
+  "smoked-salmon": LISTERIA,
+  "raw-shellfish": ["foodsafety-pregnancy"],
+  sprouts: ["foodsafety-pregnancy"],
+  melon: LISTERIA,
+  leftovers: LISTERIA,
+  "salad-bar": LISTERIA,
+  "unwashed-produce": TOXO,
+  alcohol: ["cdc-alcohol", "acog-substances-faq"],
+  coffee: CAFFEINE,
+  decaf: CAFFEINE,
+  "energy-drinks": CAFFEINE,
+  tea: CAFFEINE,
+  soda: CAFFEINE,
+  "juice-unpasteurized": ["foodsafety-pregnancy"],
+  water: ["nasem-dri-water"],
+  "herbal-tea": ["mothertobaby"],
+  kombucha: ["mothertobaby", "foodsafety-pregnancy"],
+  "prenatal-vitamin": ["uspstf-folic-acid", "acog-nutrition-faq"],
+  nsaids: ["fda-nsaids-20wk", "mothertobaby"],
+  aspirin: ["uspstf-aspirin", "fda-nsaids-20wk"],
+  "high-dose-vitamin-a": ["ods-vitamin-a"],
+  kelp: ["ods-iodine", "ata-2017-thyroid"],
+  ssri: ["acog-cpg5-mental-health", "mothertobaby"],
+  nicotine: ["acog-substances-faq"],
+  cannabis: ["acog-substances-faq"],
+  "flu-vaccine": VACCINES,
+  tdap: VACCINES,
+  "rsv-vaccine": VACCINES,
+  "covid-vaccine": VACCINES,
+  "live-vaccines": VACCINES,
+  exercise: EXERCISE,
+  running: EXERCISE,
+  "contact-sports": EXERCISE,
+  "hot-yoga": EXERCISE,
+  "hot-tub": [...EXERCISE, "mothertobaby"],
+  scuba: EXERCISE,
+  lifting: EXERCISE,
+  "lying-on-back": EXERCISE,
+  flying: TRAVEL,
+  seatbelt: TRAVEL,
+  rollercoasters: TRAVEL,
+  zika: ["cdc-zika"],
+  "cat-litter": ["cdc-toxoplasmosis"],
+  gardening: ["cdc-toxoplasmosis"],
+  xray: ["acog-co723-imaging"],
+  mri: ["acog-co723-imaging"],
+};
+
+export function safetySources(item: SafetyItem): SourceId[] {
+  return SAFETY_SOURCES[item.id] ?? CATEGORY_SOURCES[item.category];
+}

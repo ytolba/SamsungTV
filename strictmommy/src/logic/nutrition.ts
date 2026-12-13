@@ -10,7 +10,24 @@ export type TargetProfile = {
 };
 
 /** A logged food: a food id and how many servings. */
-export type LogEntry = { id: string; foodId: string; servings: number; at: number };
+/**
+ * One logged item. `foodId` points into FOODS; a scanned label instead carries
+ * its own per-serving `custom` nutrients (foodId is then "custom").
+ */
+export type LogEntry = {
+  id: string;
+  foodId: string;
+  servings: number;
+  at: number;
+  custom?: { name: string; serving: string; nutrients: NutrientAmounts; supplement: boolean };
+};
+
+/** Display name and serving for a log entry, scanned or from the food list. */
+export function entryInfo(e: LogEntry): { name: string; serving: string; supplement: boolean } | null {
+  if (e.custom) return { name: e.custom.name, serving: e.custom.serving, supplement: e.custom.supplement };
+  const f = FOOD_BY_ID[e.foodId];
+  return f ? { name: f.name, serving: f.serving, supplement: f.group === "Supplements" } : null;
+}
 
 /**
  * Daily target for one nutrient given the profile. Teens (14–18) need more
@@ -32,10 +49,10 @@ export function targets(profile: TargetProfile): Record<NutrientId, number> {
 export function totals(entries: LogEntry[]): Record<NutrientId, number> {
   const out = Object.fromEntries(NUTRIENTS.map((n) => [n.id, 0])) as Record<NutrientId, number>;
   for (const e of entries) {
-    const food = FOOD_BY_ID[e.foodId];
-    if (!food) continue;
-    for (const [key, value] of Object.entries(food.nutrients) as [NutrientId, number][]) {
-      out[key] += value * e.servings;
+    const nutrients = e.custom?.nutrients ?? FOOD_BY_ID[e.foodId]?.nutrients;
+    if (!nutrients) continue;
+    for (const [key, value] of Object.entries(nutrients) as [NutrientId, number][]) {
+      if (key in out && Number.isFinite(value)) out[key] += value * e.servings;
     }
   }
   return out;
@@ -133,3 +150,32 @@ export function topSources(nutrientId: NutrientId, diet: Diet, limit = 6) {
 }
 
 export type { NutrientAmounts };
+
+/**
+ * Upper-limit check (Tolerable Upper Intake Levels, National Academies via
+ * NIH ODS). For most nutrients the UL covers everything you eat and take. For
+ * folate it covers only folic acid from supplements, so supplement folate is
+ * converted back from DFE (1 mcg folic acid with food = 1.7 mcg DFE).
+ * A provider may prescribe more on purpose (iron for anemia, 4 mg folic acid
+ * after a neural tube defect), so this is a gentle "check with them", never a
+ * stop.
+ */
+export type LimitWarning = { def: NutrientDef; amount: number; limit: number; supplementsOnly: boolean };
+
+const DFE_PER_MCG_FOLIC_ACID = 1.7;
+
+export function upperLimitWarnings(entries: LogEntry[], profile: TargetProfile): LimitWarning[] {
+  const all = totals(entries);
+  const supplementEntries = entries.filter((e) => entryInfo(e)?.supplement);
+  const fromSupplements = totals(supplementEntries);
+  const out: LimitWarning[] = [];
+  for (const def of NUTRIENTS) {
+    if (!def.upperLimit) continue;
+    const limit = profile.ageGroup === "teen" && def.teenUpperLimit ? def.teenUpperLimit : def.upperLimit.amount;
+    const supplementsOnly = def.upperLimitFrom === "supplements";
+    let amount = supplementsOnly ? fromSupplements[def.id] : all[def.id];
+    if (def.id === "folate" && supplementsOnly) amount = amount / DFE_PER_MCG_FOLIC_ACID;
+    if (amount > limit) out.push({ def, amount: Math.round(amount), limit, supplementsOnly });
+  }
+  return out;
+}

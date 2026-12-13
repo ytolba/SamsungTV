@@ -1,4 +1,4 @@
-import { BP_THRESHOLDS, GLUCOSE_TARGETS, HEMOGLOBIN_MIN } from "../data/timeline";
+import { BP_THRESHOLDS, GLUCOSE_LOW, GLUCOSE_TARGETS, HEMOGLOBIN_MIN } from "../data/timeline";
 import type { Trimester } from "./pregnancy";
 
 export type Flag = { level: "ok" | "watch" | "urgent"; message: string };
@@ -15,10 +15,19 @@ export type GlucoseTiming = "fasting" | "oneHour" | "twoHour";
 
 export const GLUCOSE_LABEL: Record<GlucoseTiming, string> = { fasting: "Fasting", oneHour: "1 h after meal", twoHour: "2 h after meal" };
 
+/**
+ * Gestational diabetes targets (ACOG Practice Bulletin 190, ADA Standards of
+ * Care): fasting under 95, 1 hour after a meal under 140, 2 hours under 120
+ * mg/dL. Lows use the ADA hypoglycemia levels: under 70 mg/dL is level 1,
+ * under 54 is level 2 (clinically significant).
+ */
 export function glucoseFlag(mgdl: number, timing: GlucoseTiming): Flag {
   const target = GLUCOSE_TARGETS[timing];
+  if (mgdl < GLUCOSE_LOW.level2)
+    return { level: "urgent", message: "Very low (under 54 mg/dL). Take 15 g of fast carbs now (juice or glucose tabs), recheck in 15 minutes, and call your provider. Call 911 if you feel confused or faint." };
+  if (mgdl < GLUCOSE_LOW.level1)
+    return { level: "watch", message: "Low (under 70 mg/dL). If you're on insulin or feel shaky or sweaty, have 15 g of fast carbs and recheck in 15 minutes. Tell your provider about lows." };
   if (mgdl >= target) return { level: "watch", message: `At or above the ${GLUCOSE_LABEL[timing].toLowerCase()} target (under ${target} mg/dL). Share your log with your provider.` };
-  if (mgdl < 60) return { level: "watch", message: "Low. Eat 15 g of fast carbs, then recheck in 15 minutes." };
   return { level: "ok", message: `Within target (under ${target} mg/dL).` };
 }
 

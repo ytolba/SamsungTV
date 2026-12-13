@@ -9,6 +9,8 @@
  * Opinion 462: under 200 mg a day).
  */
 
+import type { SourceId } from "./sources";
+
 export type NutrientId =
   | "folate"
   | "iron"
@@ -34,6 +36,15 @@ export type NutrientDef = {
   twinTarget?: number;
   /** Tolerable upper intake (from all sources unless noted). */
   upperLimit?: { amount: number; note: string };
+  /** Upper limit for ages 14–18 where it differs from the adult one. */
+  teenUpperLimit?: number;
+  /**
+   * Which sources count toward the upper limit: everything you eat and take,
+   * or supplements only (folic acid, magnesium).
+   */
+  upperLimitFrom?: "all" | "supplements";
+  /** Research and guidance this entry follows. Filled from NUTRIENT_SOURCES. */
+  sources: SourceId[];
   kind: "goal" | "limit";
   /** One line for lists. */
   short: string;
@@ -46,13 +57,15 @@ export type NutrientDef = {
   dietNote?: string;
 };
 
-export const NUTRIENTS: NutrientDef[] = [
+const RAW_NUTRIENTS: Omit<NutrientDef, "sources">[] = [
   {
     id: "folate",
     name: "Folate",
     unit: "mcg DFE",
     target: 600,
-    upperLimit: { amount: 1000, note: "The 1,000 mcg ceiling applies to folic acid from supplements and fortified foods, not folate from whole foods. Your provider may prescribe more (often 4,000 mcg) after a previous neural tube defect." },
+    upperLimit: { amount: 1000, note: "The 1,000 mcg ceiling applies to folic acid from supplements and fortified foods, not folate from whole foods. Your provider may prescribe more (often 4,000 mcg) after a previous neural tube defect. Ages 14–18: 800 mcg." },
+    teenUpperLimit: 800,
+    upperLimitFrom: "supplements",
     kind: "goal",
     short: "Closes the neural tube",
     forBaby:
@@ -69,7 +82,8 @@ export const NUTRIENTS: NutrientDef[] = [
     name: "Iron",
     unit: "mg",
     target: 27,
-    upperLimit: { amount: 45, note: "From supplements; take more only if your provider prescribes it for anemia." },
+    upperLimit: { amount: 45, note: "From all sources. Take more only if your provider prescribes it for anemia." },
+    upperLimitFrom: "all",
     kind: "goal",
     short: "Builds blood for two",
     forBaby:
@@ -87,7 +101,9 @@ export const NUTRIENTS: NutrientDef[] = [
     name: "Choline",
     unit: "mg",
     target: 450,
-    upperLimit: { amount: 3500, note: "From all sources." },
+    upperLimit: { amount: 3500, note: "From all sources (3,000 mg for ages 14–18)." },
+    teenUpperLimit: 3000,
+    upperLimitFrom: "all",
     kind: "goal",
     short: "Brain and memory centres",
     forBaby:
@@ -121,7 +137,9 @@ export const NUTRIENTS: NutrientDef[] = [
     name: "Iodine",
     unit: "mcg",
     target: 220,
-    upperLimit: { amount: 1100, note: "From all sources. Kelp supplements can far exceed this." },
+    upperLimit: { amount: 1100, note: "From all sources (900 mcg for ages 14–18). Kelp supplements can far exceed this." },
+    teenUpperLimit: 900,
+    upperLimitFrom: "all",
     kind: "goal",
     short: "Thyroid and brain wiring",
     forBaby:
@@ -140,6 +158,8 @@ export const NUTRIENTS: NutrientDef[] = [
     target: 1000,
     teenTarget: 1300,
     upperLimit: { amount: 2500, note: "From all sources (3,000 mg for ages 14–18)." },
+    teenUpperLimit: 3000,
+    upperLimitFrom: "all",
     kind: "goal",
     short: "Bones and teeth",
     forBaby:
@@ -156,6 +176,7 @@ export const NUTRIENTS: NutrientDef[] = [
     unit: "IU",
     target: 600,
     upperLimit: { amount: 4000, note: "From all sources." },
+    upperLimitFrom: "all",
     kind: "goal",
     short: "Puts calcium to work",
     forBaby: "Vitamin D lets you absorb the calcium the baby's bones need, and it supports the immune system.",
@@ -221,6 +242,23 @@ export const NUTRIENTS: NutrientDef[] = [
     ],
   },
 ];
+
+/** The guidance behind each target, limit and "why it matters". */
+export const NUTRIENT_SOURCES: Record<NutrientId, SourceId[]> = {
+  folate: ["ods-folate", "uspstf-folic-acid", "acog-nutrition-faq"],
+  iron: ["ods-iron", "acog-pb233-anemia", "cdc-1998-iron"],
+  choline: ["ods-choline", "acog-nutrition-faq"],
+  dha: ["ods-omega3", "fda-epa-fish", "acog-nutrition-faq"],
+  iodine: ["ods-iodine", "ata-2017-thyroid"],
+  calcium: ["ods-calcium", "acog-nutrition-faq"],
+  vitaminD: ["ods-vitamin-d", "acog-nutrition-faq"],
+  protein: ["nasem-dri-macronutrients", "dga-2020"],
+  b12: ["ods-b12"],
+  fiber: ["nasem-dri-macronutrients", "dga-2020"],
+  caffeine: ["acog-co462-caffeine"],
+};
+
+export const NUTRIENTS: NutrientDef[] = RAW_NUTRIENTS.map((n) => ({ ...n, sources: NUTRIENT_SOURCES[n.id] }));
 
 export const NUTRIENT_BY_ID: Record<NutrientId, NutrientDef> = Object.fromEntries(
   NUTRIENTS.map((n) => [n.id, n])

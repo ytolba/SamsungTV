@@ -1,0 +1,35 @@
+# StrictMommy API on Cloudflare Workers + D1.
+# Setup: see ../docs/CLOUDFLARE.md. Secrets are NEVER put in this file; set them
+# with `npx wrangler secret put NAME` (list in src/env.ts).
+name = "strictmommy-api"
+main = "src/index.ts"
+compatibility_date = "2025-12-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[observability]
+enabled = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "strictmommy"
+# Replace with the id printed by `npx wrangler d1 create strictmommy`.
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[vars]
+APP_BUNDLE_ID = "com.strictmommy.app"
+PREMIUM_ENTITLEMENT = "premium"
+# Claude model and effort for each AI feature. Opus 5.5 is the default; set
+# AI_MODEL to "claude-sonnet-5-5" or "claude-haiku-5-5" to trade quality for cost.
+AI_MODEL = "claude-opus-5-5"
+AI_EFFORT_ASK = "medium"
+AI_EFFORT_SCAN = "low"
+# Daily per-user limits (abuse protection; generous for real use).
+AI_DAILY_ASK_LIMIT = "40"
+AI_DAILY_SCAN_LIMIT = "20"
+SUPPORT_EMAIL = "getstrictly@gmail.com"
+
+# Daily clean-up of AI logs, old usage counters and stale backups (see prune() in src/index.ts).
+[triggers]
+crons = ["17 4 * * *"]

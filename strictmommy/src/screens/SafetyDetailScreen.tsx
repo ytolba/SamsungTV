@@ -5,7 +5,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { Body, Card, Chip, Disclaimer, Label, Row, ScreenShell, SectionTitle, VerdictBadge, verdictColors } from "../components/ui";
 import { usePalette } from "../contexts/AppearanceContext";
-import { SAFETY, SAFETY_BY_ID } from "../data/safety";
+import { SAFETY, SAFETY_BY_ID, safetySources } from "../data/safety";
+import { Sources } from "../components/Sources";
 import { type } from "../theme/theme";
 
 export default function SafetyDetailScreen() {
@@ -63,6 +64,7 @@ export default function SafetyDetailScreen() {
           </View>
         </>
       ) : null}
+      <Sources ids={safetySources(item)} />
       <Disclaimer />
     </ScreenShell>
   );

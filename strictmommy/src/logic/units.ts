@@ -60,3 +60,25 @@ export function prettyDate(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number);
   return new Date(y, m - 1, d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }
+
+/** Inserts the slashes as people type digits: "0312" → "03/12", "03122027" → "03/12/2027". */
+export function formatDateInput(text: string): string {
+  const d = text.replace(/\D/g, "").slice(0, 8);
+  if (d.length <= 2) return d;
+  if (d.length <= 4) return `${d.slice(0, 2)}/${d.slice(2)}`;
+  return `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}`;
+}
+
+/** US, Liberia and Myanmar use pounds and month-first dates; everyone else gets metric. */
+export function defaultUnits(locale?: string): Units {
+  let loc = locale;
+  if (!loc) {
+    try {
+      loc = Intl.DateTimeFormat().resolvedOptions().locale;
+    } catch {
+      loc = "en-US";
+    }
+  }
+  const region = (loc.split(/[-_]/)[1] ?? "").toUpperCase();
+  return ["US", "LR", "MM"].includes(region) || (!region && loc.startsWith("en")) ? "imperial" : "metric";
+}

@@ -5,6 +5,7 @@ import Svg, { Circle, Line, Path, Polygon, Text as SvgText } from "react-native-
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { Body, Button, Card, Disclaimer, Field, Label, Row, ScreenShell, SectionTitle, Segmented } from "../components/ui";
+import { Sources } from "../components/Sources";
 import { usePalette } from "../contexts/AppearanceContext";
 import { usePregnancy } from "../contexts/PregnancyContext";
 import { SCREENINGS } from "../data/timeline";
@@ -246,6 +247,8 @@ export default function MarkersScreen() {
           </Card>
         );
       })}
+      <Sources ids={["iom-2009-weight-gain", "acog-pb222-hypertension", "acog-pb190-gdm", "ada-standards-hypoglycemia", "acog-pb229-surveillance"]} />
+      <Button label="How we calculate these" variant="secondary" icon="flask-outline" onPress={() => nav.navigate("Science")} />
       <Disclaimer />
     </ScreenShell>
   );

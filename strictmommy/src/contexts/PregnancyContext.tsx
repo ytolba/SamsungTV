@@ -6,13 +6,18 @@ import type { GlucoseTiming } from "../logic/markers";
 
 /**
  * All of StrictMommy's data lives on the device (AsyncStorage) in one
- * versioned document. Nothing leaves the phone in this version.
+ * versioned document. If the user turns on backup (Profile → Account), the
+ * same document is synced to the StrictMommy server (last write wins, by
+ * `updatedAt`). AI features send only what each request needs, and only after
+ * the user agrees.
  */
 
 export type Units = "imperial" | "metric";
 
 export type Profile = {
   name: string;
+  /** What she's calling the baby for now ("Peanut"). Optional. */
+  babyName?: string;
   dueDate: string; // YYYY-MM-DD
   heightCm: number;
   prePregnancyWeightKg: number;
@@ -38,9 +43,26 @@ export type AppData = {
   glucose: GlucoseEntry[];
   kicks: KickEntry[];
   doneScreenings: string[];
+  /** When the user accepted the health disclaimer and terms, and agreed to AI processing. */
+  consent: { termsAt: number | null; aiAt: number | null };
+  /** Last local change, for backup sync. */
+  updatedAt: number;
 };
 
-const EMPTY: AppData = { version: 1, profile: null, food: {}, water: {}, weights: [], bp: [], glucose: [], kicks: [], doneScreenings: [] };
+export const EMPTY_DATA: AppData = {
+  version: 1,
+  profile: null,
+  food: {},
+  water: {},
+  weights: [],
+  bp: [],
+  glucose: [],
+  kicks: [],
+  doneScreenings: [],
+  consent: { termsAt: null, aiAt: null },
+  updatedAt: 0,
+};
+const EMPTY = EMPTY_DATA;
 const STORAGE_KEY = "strictmommy:data:v1";
 
 type Ctx = {
@@ -52,6 +74,8 @@ type Ctx = {
   targetProfile: TargetProfile;
   setProfile: (p: Profile) => void;
   addFood: (foodId: string, servings?: number, date?: string) => void;
+  /** Log a scanned nutrition or supplement label (per-serving amounts). */
+  addCustomFood: (custom: NonNullable<LogEntry["custom"]>, servings?: number, date?: string) => void;
   removeFood: (entryId: string, date?: string) => void;
   setServings: (entryId: string, servings: number, date?: string) => void;
   addWater: (delta: number, date?: string) => void;
@@ -62,6 +86,10 @@ type Ctx = {
   logKicks: (kicks: number, minutes: number) => void;
   removeEntry: (kind: "bp" | "glucose" | "kicks", at: number) => void;
   toggleScreening: (id: string) => void;
+  acceptTerms: () => void;
+  setAiConsent: (agreed: boolean) => void;
+  /** Replace everything, e.g. when restoring a backup. */
+  replaceAll: (next: AppData) => void;
   resetAll: () => void;
 };
 
@@ -80,7 +108,7 @@ export function PregnancyProvider({ children }: { children: React.ReactNode }) {
       .then((raw) => {
         if (raw) {
           const parsed = JSON.parse(raw) as Partial<AppData>;
-          if (parsed.version === 1) setData({ ...EMPTY, ...parsed } as AppData);
+          if (parsed.version === 1) setData({ ...EMPTY, ...parsed, consent: { ...EMPTY.consent, ...parsed.consent } } as AppData);
         }
       })
       .catch(() => undefined)
@@ -105,7 +133,7 @@ export function PregnancyProvider({ children }: { children: React.ReactNode }) {
     return () => clearInterval(t);
   }, []);
 
-  const update = useCallback((fn: (d: AppData) => AppData) => setData((d) => fn(d)), []);
+  const update = useCallback((fn: (d: AppData) => AppData) => setData((d) => ({ ...fn(d), updatedAt: Date.now() })), []);
 
   const value = useMemo<Ctx>(() => {
     const profile = data.profile;
@@ -133,6 +161,11 @@ export function PregnancyProvider({ children }: { children: React.ReactNode }) {
             ? list.map((e) => (e === existing ? { ...e, servings: e.servings + servings } : e))
             : [...list, { id: newId(), foodId, servings, at: Date.now() }];
           return { ...d, food: { ...d.food, [key]: next } };
+        }),
+      addCustomFood: (custom, servings = 1, date) =>
+        update((d) => {
+          const key = day(date);
+          return { ...d, food: { ...d.food, [key]: [...(d.food[key] ?? []), { id: newId(), foodId: "custom", servings, at: Date.now(), custom }] } };
         }),
       removeFood: (entryId, date) =>
         update((d) => {
@@ -168,6 +201,9 @@ export function PregnancyProvider({ children }: { children: React.ReactNode }) {
           ...d,
           doneScreenings: d.doneScreenings.includes(id) ? d.doneScreenings.filter((x) => x !== id) : [...d.doneScreenings, id],
         })),
+      acceptTerms: () => update((d) => ({ ...d, consent: { ...d.consent, termsAt: Date.now() } })),
+      setAiConsent: (agreed) => update((d) => ({ ...d, consent: { ...d.consent, aiAt: agreed ? Date.now() : null } })),
+      replaceAll: (next) => setData({ ...EMPTY, ...next, consent: { ...EMPTY.consent, ...next.consent } }),
       resetAll: () => update(() => EMPTY),
     };
   }, [data, ready, today, update]);
